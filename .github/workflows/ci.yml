@@ -43,10 +43,8 @@ jobs:
           # node_modules, which is what the Makefile invokes, so the global
           # copies and the tsgo symlink shadowing them are gone.
           MBAKE_VERSION: '1.4.6'
-          NIXIE_CLI_VERSION: '1.1.0'
         run: |
           uv tool install "mbake==${MBAKE_VERSION}"
-          uv tool install "nixie-cli==${NIXIE_CLI_VERSION}"
 
       - name: Install Node dependencies
         run: bun install
@@ -80,13 +78,11 @@ jobs:
       - name: Enforce en-GB-oxendict spelling
         run: make spelling
 
-      - name: Set up Rust for Merman
-        uses: dtolnay/rust-toolchain@e2a55d2ffb04f378e9626c28d38b36d230d1e12f
+      - name: Install Nixie and Merman
+        uses: leynos/shared-actions/.github/actions/install-nixie@46fdc6895e463f3b4eb6f015cdb983ba4b4e705f
         with:
-          toolchain: 1.95.0
-
-      - name: Install Merman
-        run: cargo +1.95.0 install merman-cli --version '=0.7.0' --locked
+          nixie-version: '1.1.0'
+          merman-version: '0.7.0'
 
       - name: Validate Mermaid diagrams
         run: make nixie
