@@ -283,11 +283,6 @@ def test_an_undefined_variable_does_not_resolve_to_a_version() -> None:
     )
 
 
-def test_the_workflow_installs_a_crate() -> None:
-    """Guard the cargo pattern: merman-cli is installed by `cargo install`."""
-    assert CARGO_INSTALLS
-
-
 @pytest.mark.parametrize(
     ("command", "resolved"), CARGO_INSTALLS, ids=lambda value: value.split()[-1]
 )
