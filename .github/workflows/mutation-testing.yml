@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: read
       id-token: write # OIDC workflow-source resolution
-    uses: leynos/shared-actions/.github/workflows/mutation-mutmut.yml@46fdc6895e463f3b4eb6f015cdb983ba4b4e705f
+    uses: leynos/shared-actions/.github/workflows/mutation-mutmut.yml@f275d9c3bcf2fcab1be8ad4c7631df54318eb041
     with:
       # Flat package layout: mutable source lives in simulacat/, not src/
       # (src/ holds the TypeScript simulator, which mutmut cannot mutate).
