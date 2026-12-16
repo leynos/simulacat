@@ -351,3 +351,73 @@ Simulacat Core supports.
       fixtures,
     - unsupported or not-yet-surfaced core enhancements are listed in
       troubleshooting or compatibility guidance rather than hidden.
+
+## 6. Client-independent integration tests
+
+[SimulacatCore](https://github.com/leynos/simulacat-core/blob/main/docs/roadmap.md)
+identifies the upstream project in dependency clauses throughout this roadmap.
+Use its main branch for integration checks and a tagged release containing all
+required capabilities before promising support in a Python release.
+
+### 6.1. Start a server and discover available operations
+
+See [RFC 0001](rfcs/rfc-0001-server-fixtures.md) for lifecycle and diagnostics.
+
+- [ ] 6.1.1. Share one pytest server between clients.
+
+  - Requires 1.2.1.
+  - Deliver [issue 210](https://github.com/leynos/simulacat/issues/210).
+  - Success: a standard library client and github3.py read the same seed.
+- [ ] 6.1.2. Resolve the packaged Core launcher and negotiate capabilities.
+
+  - Requires 6.1.1 and depends on SimulacatCore 12.1.1 and 12.1.2.
+  - Success: a clean install works outside the checkout and a legacy server
+    continues to serve ordinary requests without optional operations.
+- [ ] 6.1.3. Diagnose local setup before startup.
+
+  - Deliver [issue 211](https://github.com/leynos/simulacat/issues/211).
+  - Success: an offline check identifies a missing runtime and its remedy.
+- [ ] 6.1.4. Identify invalid scenario fields before startup.
+
+  - Deliver [issue 212](https://github.com/leynos/simulacat/issues/212).
+  - Success: a broken seed names the offending field without exposing tokens.
+
+### 6.2. Assert interactions and introduce failures
+
+Build on step 5.2 using [RFC 0001](rfcs/rfc-0001-server-fixtures.md).
+
+- [ ] 6.2.1. Match requests by method, path and GraphQL operation.
+
+  - Requires 6.1.2 and 5.2.1 and depends on SimulacatCore 12.1.3.
+  - Success: a failed count shows a redacted difference and incomplete
+    history cannot prove that a request never occurred.
+- [ ] 6.2.2. Expose one-shot fault and delay helpers.
+
+  - Requires 6.1.2 and 5.2.2 and depends on SimulacatCore 12.1.4.
+  - Success: a client observes a rate limit, then a successful retry.
+    Unused rules cannot escape a test.
+
+### 6.3. Build reusable repository and app scenarios
+
+See [RFC 0002](rfcs/rfc-0002-live-scenarios.md) for examples and migration.
+
+- [ ] 6.3.1. Compose repository snapshots with existing scenario factories.
+
+  - Requires 2.2.3 and depends on SimulacatCore 12.2.1.
+  - Success: deterministic file identifiers survive repeated builds and
+    conflicting seeds fail before the server starts.
+- [ ] 6.3.2. Advance a branch and publish a release from Python.
+
+  - Requires 6.3.1 and 6.1.2 and depends on SimulacatCore 12.2.2 and 12.2.3.
+  - Success: a release checker reads two versions of the same path while a
+    separate client observes a single push.
+- [ ] 6.3.3. Turn installation metadata into an optional live scenario.
+
+  - Requires 3.1.2 and 6.1.2 and depends on SimulacatCore 12.3.1.
+  - Success: a two-owner test discovers the expected installation and
+    access to an unselected repository is denied.
+- [ ] 6.3.4. Exercise expiry, renewal and repository removal.
+
+  - Requires 6.3.3 and depends on SimulacatCore 12.3.2.
+  - Success: time advances without sleeping and one client can renew while
+    the other retains its original access.
