@@ -668,3 +668,10 @@ The design has several limitations and assumptions.
 These limitations do not affect the core pattern of serializing configuration
 in Python, passing it into a Simulacrum-based simulator, and talking to that
 simulator through a client bound to a random local port.
+
+## Proposed client-independent testing
+
+[RFC 0001](rfcs/rfc-0001-server-fixtures.md) describes a shared pytest server
+and optional controls. [RFC 0002](rfcs/rfc-0002-live-scenarios.md) describes
+repository histories and live installation scenarios. Both are proposals for
+[phase 6](roadmap.md).
