@@ -341,6 +341,13 @@ def _stop_process(proc: subprocess.Popen[str], *, timeout: float = 1.0) -> None:
             proc.wait(timeout=timeout)
 
 
+class SimulatorOptions(typ.NamedTuple):
+    """Runtime options shared by bundled and caller-selected Bun servers."""
+
+    bun_executable: str | None = None
+    startup_timeout: float = 30.0
+
+
 def start_sim_process(
     config: cabc.Mapping[str, typ.Any],
     tmpdir: Path,
@@ -375,8 +382,35 @@ def start_sim_process(
         the timeout.
 
     """
-    bun_executable = bun_executable or os.environ.get("BUN", "bun")
-    entrypoint = sim_entrypoint()
+    return start_sim_script(
+        config,
+        tmpdir,
+        sim_entrypoint(),
+        options=SimulatorOptions(bun_executable, startup_timeout),
+    )
+
+
+def start_sim_script(
+    config: cabc.Mapping[str, typ.Any],
+    tmpdir: Path,
+    entrypoint: Path,
+    *,
+    options: SimulatorOptions | None = None,
+) -> tuple[subprocess.Popen[str], int]:
+    """Run a trusted Bun scenario implementing the listening event protocol.
+
+    Returns
+    -------
+    tuple
+        Owned process and loopback port. Call stop_sim_process on teardown.
+
+    Raises
+    ------
+    GitHubSimProcessError
+        The script is missing, fails to start or times out.
+    """
+    options = options or SimulatorOptions()
+    bun_executable = options.bun_executable or os.environ.get("BUN", "bun")
 
     if not entrypoint.is_file():
         msg = f"Simulator entry point not found: {entrypoint}"
@@ -390,7 +424,7 @@ def start_sim_process(
     except Exception as exc:
         msg = "Failed to start simulator"
         raise GitHubSimProcessError(msg) from exc
-    port = _wait_for_port(proc, startup_timeout)
+    port = _wait_for_port(proc, options.startup_timeout)
 
     return proc, port
 
