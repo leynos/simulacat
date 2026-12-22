@@ -52,7 +52,7 @@ CV005_CONTRACTS = $(UV_GATE) tool --python 3.13 --from 'git+https://github.com/l
 # with no version is what turned main red: it followed upstream into a release
 # whose noqa-comments rule rejected 59 suppressions the tree already carried,
 # while the Makefile ran whichever ruff happened to be on PATH.
-RUFF_VERSION ?= 0.15.20
+RUFF_VERSION ?= 0.17.8
 TY_VERSION ?= 0.0.78
 TYPOS_CONFIG_BUILDER_VERSION ?= v0.1.3
 TYPOS_CONFIG_BUILDER = $(UV) tool run --python 3.14 --from \

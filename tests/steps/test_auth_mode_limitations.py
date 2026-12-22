@@ -153,7 +153,7 @@ def given_installation_with_static_token(
                 installation_id=1,
                 app_slug="token-bot",
                 account="octocat",
-                access_token="ghs_literal_static_value",  # ruff: ignore[hardcoded-password-func-arg] — FIXME: use env or fixture for test tokens
+                access_token="ghs_literal_static_value",  # ruff: ignore[hardcoded-password-argument] — FIXME: use env or fixture for test tokens
             ),
         ),
     )
