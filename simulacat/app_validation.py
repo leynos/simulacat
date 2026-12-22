@@ -148,7 +148,7 @@ def validate_apps(
     return _ensure_unique(slugs, "app slug")
 
 
-def validate_app_installations(  # ruff: ignore[too-many-arguments, too-many-positional-arguments] — FIXME: consider a config object to reduce arity
+def validate_app_installations(  # ruff: ignore[too-many-parameters, too-many-positional-parameters] — FIXME: consider a config object to reduce arity
     app_installations: tuple[AppInstallation, ...],
     app_slugs: set[str],
     user_logins: set[str],

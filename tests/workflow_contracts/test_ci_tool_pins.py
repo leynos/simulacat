@@ -416,7 +416,7 @@ def test_no_recipe_reaches_for_an_unpinned_linter() -> None:
         ("check-fmt:\n\t$(UV) tool run ruff format\n", True),
         ("typecheck:\n\t@$(UV) tool run ty check\n", True),
         ("check-fmt:\n\t$(UV_GATE) tool --from ruff format\n", True),
-        ("check-fmt:\n\t$(UV) tool run ruff@0.15.20 format\n", False),
+        ("check-fmt:\n\t$(UV) tool run ruff@0.17.8 format\n", False),
         ("spelling:\n\t$(UV) tool run typos-config-builder gate\n", False),
         ("check-fmt:\n\t$(RUFF) format --check\n", False),
         ("typecheck:\n\t$(TY) check\n", False),

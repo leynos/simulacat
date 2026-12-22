@@ -121,7 +121,7 @@ def given_installation_with_token(github_app_context: GitHubAppContext) -> None:
                 installation_id=1,
                 app_slug="auth-bot",
                 account="octocat",
-                access_token="ghs_bdd_token",  # ruff: ignore[hardcoded-password-func-arg] — FIXME: use env or fixture for test tokens
+                access_token="ghs_bdd_token",  # ruff: ignore[hardcoded-password-argument] — FIXME: use env or fixture for test tokens
             ),
         ),
     )
