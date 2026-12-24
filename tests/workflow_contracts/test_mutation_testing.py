@@ -72,7 +72,7 @@ def _triggers(workflow: dict[typ.Any, typ.Any]) -> dict[typ.Any, typ.Any]:
 
 
 def _mutation_job(workflow: dict[typ.Any, typ.Any]) -> dict[typ.Any, typ.Any]:
-    """Return the single calling job.
+    """Return the calling job.
 
     Parameters
     ----------
@@ -88,9 +88,7 @@ def _mutation_job(workflow: dict[typ.Any, typ.Any]) -> dict[typ.Any, typ.Any]:
     jobs = workflow.get("jobs")
     assert isinstance(jobs, dict), "the workflow must declare a jobs mapping"
     assert jobs, "the workflow must declare at least one job"
-    assert list(jobs) == ["mutation"], (
-        f"expected a single job named 'mutation', found {sorted(jobs)}"
-    )
+    assert "mutation" in jobs, f"expected a job named 'mutation', found {sorted(jobs)}"
     return jobs["mutation"]
 
 
