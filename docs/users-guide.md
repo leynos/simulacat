@@ -863,3 +863,25 @@ try:
 finally:
     stop_sim_process(proc)
 ```
+
+## Run a seeded Core GraphQL listener
+
+Use `simulacat.orchestration.seeded_graphql` with a trusted, built
+`simulacat-core` checkout. The caller pins the checkout, runs
+`bun install --frozen-lockfile`, then `make generate build` in it. Node runs
+the seeded CLI on an ephemeral loopback port. The context owns the seed file
+and stops the process on exit, including when a test fails.
+
+```python
+from pathlib import Path
+
+from simulacat.orchestration import seeded_graphql
+
+seed = {"organizations": [{"login": "acme"}]}
+with seeded_graphql(seed, Path("../simulacat-core/bin/seeded.cjs")) as endpoint:
+    print(endpoint)
+```
+
+The configuration uses Core's initial state keys directly. Missing required
+collections default to empty lists. The existing Bun simulator remains the
+default for the pytest fixtures.
