@@ -1,7 +1,7 @@
 """Simulator process orchestration for simulacat.
 
-This module manages the lifecycle of the Bun-based GitHub API simulator,
-handling process startup, port discovery, and cleanup.
+This module manages process startup, port discovery and cleanup for the
+bundled Bun-based GitHub API simulator and caller-selected Core seeded CLI.
 
 Example:
 -------
@@ -481,9 +481,30 @@ def seeded_graphql(
 ) -> cabc.Generator[str, None, None]:
     """Run a built Core checkout's seeded CLI and yield its loopback GraphQL URL.
 
-    Pass the trusted path to bin/seeded.cjs. The caller controls the Core
-    revision and builds it before use. Each context owns a fresh seed and
-    process, including when the consumer raises an exception.
+    The caller controls and builds the trusted Core revision. Each context
+    owns a fresh seed file and child process, including when the consumer
+    raises an exception.
+
+    Parameters
+    ----------
+    config
+        Core initial state to write as the seed.
+    entrypoint
+        Path to the trusted, built ``bin/seeded.cjs``.
+    runtime
+        Executable for the CLI. Defaults to Node.
+    startup_timeout
+        Maximum seconds to wait for the listening event.
+
+    Yields
+    ------
+    str
+        Loopback ``/graphql`` endpoint for the running child.
+
+    Raises
+    ------
+    GitHubSimProcessError
+        If the entry point or runtime is missing, or startup fails.
     """
     with tempfile.TemporaryDirectory(prefix="simulacat-") as directory:
         proc, port = start_sim_script(

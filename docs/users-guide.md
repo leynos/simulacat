@@ -754,9 +754,11 @@ The following signatures cover common CI and local integration failures.
 
 ### Simulator startup failures
 
-- Signature: `GitHubSimProcessError: Bun executable not found: ...`
-  Cause: Bun is not installed or not visible on `PATH`. Fix: install Bun and,
-  if needed, set the `BUN` environment variable to the executable path.
+- Signature: `GitHubSimProcessError: Simulator executable not found: ...`
+  Cause: the selected runtime is not installed or not visible on `PATH`. Bun is
+  the default runtime. Fix: install Bun and, if needed, set the `BUN`
+  environment variable to its executable path. For a caller-selected script,
+  check the `runtime` argument instead.
 - Signature:
   `GitHubSimProcessError: Simulator exited before emitting listening event`
   Cause: Simulacrum dependencies were not installed where simulacat resolves
@@ -872,6 +874,7 @@ Use `simulacat.orchestration.seeded_graphql` with a trusted, built
 the seeded CLI on an ephemeral loopback port. The context owns the seed file
 and stops the process on exit, including when a test fails.
 
+<!-- tested-example: seeded-graphql -->
 ```python
 from pathlib import Path
 
@@ -885,3 +888,7 @@ with seeded_graphql(seed, Path("../simulacat-core/bin/seeded.cjs")) as endpoint:
 The configuration uses Core's initial state keys directly. Missing required
 collections default to empty lists. The existing Bun simulator remains the
 default for the pytest fixtures.
+
+For direct `start_sim_script` calls, `SimulatorOptions.script_args` defaults to
+`()`. Its arguments appear after the script path and before the generated
+configuration path. `seeded_graphql` sets it to `("--seed",)` for Core's CLI.

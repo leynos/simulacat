@@ -5,6 +5,17 @@ describes behavioural changes. Entries are ordered from newest to oldest.
 
 ______________________________________________________________________
 
+## Unreleased – seeded Core GraphQL listener
+
+- Added the optional `seeded_graphql` context manager for a caller-managed,
+  pinned and built Core checkout. It does not change the bundled Bun pytest
+  fixture default.
+- The missing-runtime diagnostic now starts `Simulator executable not found`
+  and includes the selected executable. Callers should catch
+  `GitHubSimProcessError` rather than parse its text.
+- No migration guide applies to this additive, unreleased helper. A release
+  boundary has not been assigned; existing simulator callers need no change.
+
 ## Phase 4 – hardening and compatibility
 
 ### Step 4.2 – API stability and deprecation policy

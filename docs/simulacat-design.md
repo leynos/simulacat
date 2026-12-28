@@ -597,7 +597,24 @@ The Python orchestration module (`simulacat/orchestration.py`) provides:
 - `sim_entrypoint()` – returns the path to the TypeScript entry point
 - `start_sim_process()` – starts the simulator and waits for the listening
   event
+- `start_sim_script()` – launches a caller-selected trusted script through
+  the same spawn and port-discovery path
+- `seeded_graphql()` – starts a built Core seeded CLI and yields its loopback
+  GraphQL URL for the duration of a context
 - `stop_sim_process()` – terminates the simulator process gracefully
+
+`SimulatorOptions.script_args` defaults to `()` and places extra arguments
+between the script entry point and generated configuration path. The
+`seeded_graphql(config, entrypoint, *, runtime="node", startup_timeout=30.0)`
+helper passes `("--seed",)` through that option, then yields
+`http://127.0.0.1:<port>/graphql`. Its `finally` branch stops the child on
+normal exit and when the consumer raises, while its private temporary directory
+removes the generated seed file.
+
+The caller supplies a trusted, pinned and built `simulacat-core` checkout.
+Simulacat does not fetch or build it; the shared process launcher starts the
+caller-selected Core CLI and reads its listening event. The bundled Bun
+simulator remains the default for existing pytest fixtures.
 
 ### Usage example
 
