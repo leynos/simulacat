@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import ast
 import sys
+import typing as typ
+from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
 
@@ -17,7 +19,7 @@ import pytest
 from simulacat.orchestration import (
     GitHubSimProcessError,
     seeded_graphql,
-    stop_sim_process,
+    start_sim_script,
 )
 
 
@@ -39,55 +41,68 @@ time.sleep(30)
     return script
 
 
-def _assert_stopped(stop: mock.MagicMock, script: Path) -> None:
-    """Verify the real child exited and its private seed file was removed."""
-    stop.assert_called_once()
-    child = stop.call_args.args[0]
+if typ.TYPE_CHECKING:
+    import collections.abc as cabc
+    import subprocess
+
+    from simulacat.orchestration import SimulatorOptions
+
+
+@contextmanager
+def _observe_listener(script: Path) -> cabc.Iterator[None]:
+    """Capture the actual starter result so even a missing stop cannot leak it."""
+    children: list[subprocess.Popen[str]] = []
+
+    def capture(
+        config: cabc.Mapping[str, typ.Any],
+        tmpdir: Path,
+        entrypoint: Path,
+        *,
+        options: SimulatorOptions | None = None,
+    ) -> tuple[subprocess.Popen[str], int]:
+        """Observe the real process without changing the start contract."""
+        child, port = start_sim_script(config, tmpdir, entrypoint, options=options)
+        children.append(child)
+        return child, port
+
     try:
-        assert child.poll() is not None, "listener survived context exit"
+        with (
+            mock.patch("simulacat.orchestration.start_sim_script", capture),
+            seeded_graphql(
+                {"issues": [{"number": 3}]}, script, runtime=sys.executable
+            ) as endpoint,
+        ):
+            assert endpoint == "http://127.0.0.1:12345/graphql"
+            [child] = children
+            assert child.poll() is None, "listener exited before use"
+            yield
     finally:
-        if child.poll() is None:
-            child.kill()
-            child.wait(timeout=5)
-    assert not Path(script.with_suffix(".path").read_text(encoding="utf-8")).exists()
+        for child in children:
+            try:
+                assert child.poll() is not None, "listener survived context exit"
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                    child.wait(timeout=5)
+        assert not Path(
+            script.with_suffix(".path").read_text(encoding="utf-8")
+        ).exists()
 
 
 def test_seeded_graphql(tmp_path: Path) -> None:
     """Pass the seed to the executable and clean up on consumer failure."""
-    script = _stub_listener(tmp_path)
-
-    def consume() -> None:
-        """Fail while the listener is running."""
-        with seeded_graphql(
-            {"issues": [{"number": 3}]}, script, runtime=sys.executable
-        ) as endpoint:
-            assert endpoint == "http://127.0.0.1:12345/graphql"
-            msg = "consumer failed"
-            raise RuntimeError(msg)
-
+    msg = "consumer failed"
     with (
-        mock.patch(
-            "simulacat.orchestration.stop_sim_process", wraps=stop_sim_process
-        ) as stop,
         pytest.raises(RuntimeError, match="consumer failed"),
+        _observe_listener(_stub_listener(tmp_path)),
     ):
-        consume()
-    _assert_stopped(stop, script)
+        raise RuntimeError(msg)
 
 
 def test_seeded_graphql_normal_exit(tmp_path: Path) -> None:
     """A successful consumer also stops its child and removes the seed."""
-    script = _stub_listener(tmp_path)
-    with (
-        mock.patch(
-            "simulacat.orchestration.stop_sim_process", wraps=stop_sim_process
-        ) as stop,
-        seeded_graphql(
-            {"issues": [{"number": 3}]}, script, runtime=sys.executable
-        ) as endpoint,
-    ):
-        assert endpoint == "http://127.0.0.1:12345/graphql"
-    _assert_stopped(stop, script)
+    with _observe_listener(_stub_listener(tmp_path)):
+        pass
 
 
 def test_seeded_graphql_failure(tmp_path: Path) -> None:

@@ -757,8 +757,9 @@ The following signatures cover common CI and local integration failures.
 - Signature: `GitHubSimProcessError: Simulator executable not found: ...`
   Cause: the selected runtime is not installed or not visible on `PATH`. Bun is
   the default runtime. Fix: install Bun and, if needed, set the `BUN`
-  environment variable to its executable path. For a caller-selected script,
-  check the `runtime` argument instead.
+  environment variable to its executable path. For `start_sim_script`, check
+  `SimulatorOptions.bun_executable` or `BUN`. For `seeded_graphql`, check the
+  `runtime` argument, which defaults to Node.
 - Signature:
   `GitHubSimProcessError: Simulator exited before emitting listening event`
   Cause: Simulacrum dependencies were not installed where simulacat resolves
