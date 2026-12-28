@@ -49,7 +49,7 @@ if typ.TYPE_CHECKING:
 
 
 @contextmanager
-def _observe_listener(script: Path) -> cabc.Iterator[None]:
+def _observe_listener(script: Path) -> typ.Generator[None, None, None]:
     """Capture the actual starter result so even a missing stop cannot leak it."""
     children: list[subprocess.Popen[str]] = []
 
