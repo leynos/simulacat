@@ -9,7 +9,7 @@
     "@simulacrum/github-api-simulator": "^0.9.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@types/bun": "1.5.0",
     "bun-types": "1.5.0",
     "typescript": "^6.0.3"
