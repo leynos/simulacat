@@ -47,6 +47,7 @@ from simulacat.orchestration import (
     sim_entrypoint,
     sim_package_root,
     start_sim_process,
+    start_sim_script,
     stop_sim_process,
 )
 from tests import conftest as test_conftest
@@ -508,3 +509,27 @@ class TestGitHubSimProcessError:
         assert str(error) == "test message", (
             f"expected error message 'test message', got '{error}'"
         )
+
+
+@bun_required
+def test_custom_entrypoint_receives_config(tmp_path: Path) -> None:
+    """A caller-supplied Bun server uses the existing lifecycle protocol."""
+    script = tmp_path / "fixture.ts"
+    script.write_text(
+        "const config = await Bun.file(process.argv[2]).json();\n"
+        'const server = Bun.serve({hostname:"127.0.0.1",port:0,'
+        "fetch:()=>new Response(config.message)});\n"
+        'console.log(JSON.stringify({event:"listening",port:server.port}));\n',
+        encoding="utf-8",
+    )
+    proc, port = start_sim_script({"message": "custom"}, tmp_path, entrypoint=script)
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+        try:
+            conn.request("GET", "/")
+            assert conn.getresponse().read() == b"custom", "Serve the supplied seed."
+        finally:
+            conn.close()
+    finally:
+        stop_sim_process(proc)
+    assert proc.poll() is not None, "The custom server must be reaped."

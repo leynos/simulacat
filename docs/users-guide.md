@@ -842,3 +842,24 @@ No symbols are currently deprecated.
 
 A changelog linking roadmap phases and steps to released capabilities is
 maintained at [docs/changelog.md](changelog.md).
+
+## Running a specialized GitHub simulator
+
+For scenarios such as revision history, pass a trusted Bun script as
+`entrypoint` to `start_sim_script`. The existing `start_sim_process` uses the
+packaged server. The script receives the configuration file path as its first
+argument and prints a JSON listening event with a port after binding to
+loopback. The caller owns the process and closes it even when an assertion
+fails.
+
+```python
+from pathlib import Path
+
+from simulacat.orchestration import start_sim_script, stop_sim_process
+
+proc, port = start_sim_script(config, tmp_path, entrypoint=Path("history.ts"))
+try:
+    check_repository(port)
+finally:
+    stop_sim_process(proc)
+```
