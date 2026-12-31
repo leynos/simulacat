@@ -2,6 +2,21 @@
 
 This guide records internal conventions for maintaining simulacat.
 
+## Seeded Core GraphQL tests
+
+Tests using `seeded_graphql` need a trusted, pinned `simulacat-core` checkout
+with a Node runtime available. In that checkout, run
+`bun install --frozen-lockfile`, then `make generate build`, and pass the built
+`bin/seeded.cjs` path to the helper. Simulacat starts that CLI through its
+shared process launcher with `--seed` before the generated configuration path
+and stops it when the context exits. See
+[Run a seeded Core GraphQL listener](users-guide.md#run-a-seeded-core-graphql-listener)
+for caller usage.
+
+A missing runtime raises `GitHubSimProcessError` with the prefix
+`Simulator executable not found`. Bun remains the default runtime for the
+bundled simulator; `BUN` selects its executable when needed.
+
 ## Coverage workflow contract
 
 `make test-workflow-contracts` holds this shape by running

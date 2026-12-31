@@ -754,9 +754,12 @@ The following signatures cover common CI and local integration failures.
 
 ### Simulator startup failures
 
-- Signature: `GitHubSimProcessError: Bun executable not found: ...`
-  Cause: Bun is not installed or not visible on `PATH`. Fix: install Bun and,
-  if needed, set the `BUN` environment variable to the executable path.
+- Signature: `GitHubSimProcessError: Simulator executable not found: ...`
+  Cause: the selected runtime is not installed or not visible on `PATH`. Bun is
+  the default runtime. Fix: install Bun and, if needed, set the `BUN`
+  environment variable to its executable path. For `start_sim_script`, check
+  `SimulatorOptions.bun_executable` or `BUN`. For `seeded_graphql`, check the
+  `runtime` argument, which defaults to Node.
 - Signature:
   `GitHubSimProcessError: Simulator exited before emitting listening event`
   Cause: Simulacrum dependencies were not installed where simulacat resolves
@@ -863,3 +866,30 @@ try:
 finally:
     stop_sim_process(proc)
 ```
+
+## Run a seeded Core GraphQL listener
+
+Use `simulacat.orchestration.seeded_graphql` with a trusted, built
+`simulacat-core` checkout. The caller pins the checkout, runs
+`bun install --frozen-lockfile`, then `make generate build` in it. Node runs
+the seeded CLI on an ephemeral loopback port. The context owns the seed file
+and stops the process on exit, including when a test fails.
+
+<!-- tested-example: seeded-graphql -->
+```python
+from pathlib import Path
+
+from simulacat.orchestration import seeded_graphql
+
+seed = {"organizations": [{"login": "acme"}]}
+with seeded_graphql(seed, Path("../simulacat-core/bin/seeded.cjs")) as endpoint:
+    print(endpoint)
+```
+
+The configuration uses Core's initial state keys directly. Missing required
+collections default to empty lists. The existing Bun simulator remains the
+default for the pytest fixtures.
+
+For direct `start_sim_script` calls, `SimulatorOptions.script_args` defaults to
+`()`. Its arguments appear after the script path and before the generated
+configuration path. `seeded_graphql` sets it to `("--seed",)` for Core's CLI.

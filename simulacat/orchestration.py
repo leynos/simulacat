@@ -1,7 +1,7 @@
 """Simulator process orchestration for simulacat.
 
-This module manages the lifecycle of the Bun-based GitHub API simulator,
-handling process startup, port discovery, and cleanup.
+This module manages process startup, port discovery and cleanup for the
+bundled Bun-based GitHub API simulator and caller-selected Core seeded CLI.
 
 Example:
 -------
@@ -26,6 +26,7 @@ import queue
 # S404: subprocess is required for spawning the Bun simulator process with
 # validated arguments and without a shell.
 import subprocess  # ruff: ignore[suspicious-subprocess-import]  # simulacat#123: spawn Bun simulator with validated args; shell=False
+import tempfile
 import threading
 import time
 import typing as typ
@@ -146,19 +147,20 @@ def _spawn_process(
     bun_executable: str,
     entrypoint: Path,
     config_path: Path,
+    *options: str,
 ) -> subprocess.Popen[str]:
     """Spawn the simulator process."""
     try:
         # S603: Arguments are validated paths and executable name, no shell used.
         return subprocess.Popen(  # ruff: ignore[subprocess-without-shell-equals-true]  # simulacat#123: validated executable + paths; shell=False
-            [bun_executable, str(entrypoint), str(config_path)],
+            [bun_executable, str(entrypoint), *options, str(config_path)],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
         )
     except FileNotFoundError as exc:
-        msg = f"Bun executable not found: {bun_executable}"
+        msg = f"Simulator executable not found: {bun_executable}"
         raise GitHubSimProcessError(msg) from exc
 
 
@@ -346,6 +348,7 @@ class SimulatorOptions(typ.NamedTuple):
 
     bun_executable: str | None = None
     startup_timeout: float = 30.0
+    script_args: tuple[str, ...] = ()
 
 
 def start_sim_process(
@@ -418,7 +421,9 @@ def start_sim_script(
 
     try:
         config_path = _write_config(config, tmpdir)
-        proc = _spawn_process(bun_executable, entrypoint, config_path)
+        proc = _spawn_process(
+            bun_executable, entrypoint, config_path, *options.script_args
+        )
     except GitHubSimProcessError:
         raise
     except Exception as exc:
@@ -464,3 +469,51 @@ def stop_sim_process(
         kill_wait_timeout = min(timeout, _KILL_WAIT_TIMEOUT_SECONDS)
         with contextlib.suppress(subprocess.TimeoutExpired, OSError):
             proc.wait(timeout=kill_wait_timeout)
+
+
+@contextlib.contextmanager
+def seeded_graphql(
+    config: cabc.Mapping[str, typ.Any],
+    entrypoint: Path,
+    *,
+    runtime: str = "node",
+    startup_timeout: float = 30.0,
+) -> cabc.Generator[str, None, None]:
+    """Run a built Core checkout's seeded CLI and yield its loopback GraphQL URL.
+
+    The caller controls and builds the trusted Core revision. Each context
+    owns a fresh seed file and child process, including when the consumer
+    raises an exception.
+
+    Parameters
+    ----------
+    config
+        Core initial state to write as the seed.
+    entrypoint
+        Path to the trusted, built ``bin/seeded.cjs``.
+    runtime
+        Executable for the CLI. Defaults to Node.
+    startup_timeout
+        Maximum seconds to wait for the listening event.
+
+    Yields
+    ------
+    str
+        Loopback ``/graphql`` endpoint for the running child.
+
+    Raises
+    ------
+    GitHubSimProcessError
+        If the entry point or runtime is missing, or startup fails.
+    """
+    with tempfile.TemporaryDirectory(prefix="simulacat-") as directory:
+        proc, port = start_sim_script(
+            config,
+            Path(directory),
+            entrypoint,
+            options=SimulatorOptions(runtime, startup_timeout, ("--seed",)),
+        )
+        try:
+            yield f"http://127.0.0.1:{port}/graphql"
+        finally:
+            stop_sim_process(proc)
