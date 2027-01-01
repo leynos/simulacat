@@ -58,7 +58,7 @@ jobs:
       - name: Install mdtablefix
         # `make check-fmt` runs `mdtablefix --check --git`; 0.6.0 is the
         # first release with `--check` and `--git`.
-        uses: leynos/shared-actions/.github/actions/install-mdtablefix@e4193921e37f79a246609f55f0c8eff17a81c23f
+        uses: leynos/shared-actions/.github/actions/install-mdtablefix@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
         with:
           version: "0.6.1"
 
@@ -79,7 +79,7 @@ jobs:
         run: make spelling
 
       - name: Install Nixie and Merman
-        uses: leynos/shared-actions/.github/actions/install-nixie@e4193921e37f79a246609f55f0c8eff17a81c23f
+        uses: leynos/shared-actions/.github/actions/install-nixie@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
         with:
           nixie-version: '1.1.0'
           merman-version: '0.7.0'
@@ -88,7 +88,7 @@ jobs:
         run: make nixie
 
       - name: Install the YAML lint tools
-        uses: leynos/shared-actions/.github/actions/install-yaml-lint@e4193921e37f79a246609f55f0c8eff17a81c23f
+        uses: leynos/shared-actions/.github/actions/install-yaml-lint@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
       - name: Run ruff
         run: make lint
 
@@ -103,7 +103,7 @@ jobs:
       # compared, not published.
       - name: Generate coverage
         if: github.event_name == 'pull_request'
-        uses: leynos/shared-actions/.github/actions/generate-coverage@e4193921e37f79a246609f55f0c8eff17a81c23f
+        uses: leynos/shared-actions/.github/actions/generate-coverage@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
         # Pinned to the interpreter setup-python installs, in both lanes:
         # the action builds its coverage environment with whatever
         # interpreter uv finds first, which an earlier step's managed
